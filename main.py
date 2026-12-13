@@ -2,7 +2,13 @@ from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, IPvAnyAddress
 import socket
 
-app = FastAPI(
+app = FastAPI(app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
     title="CCTV AUTO INSTALLER API",
     version="1.0"
 )

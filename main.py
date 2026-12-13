@@ -1,21 +1,27 @@
+
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, IPvAnyAddress
 import socket
 
-app = FastAPI(app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+app = FastAPI(
     title="CCTV AUTO INSTALLER API",
     version="1.0"
 )
 
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
 class CheckRequest(BaseModel):
     ip: IPvAnyAddress
     ports: list[int] = [80, 443, 554, 8000, 37777, 8899]
+
 
 @app.get("/")
 def home():
@@ -24,9 +30,11 @@ def home():
         "status": "online"
     }
 
+
 @app.get("/health")
 def health():
     return {"status": "ok"}
+
 
 @app.post("/check-ports")
 def check_ports(request: CheckRequest):
